@@ -25,3 +25,5 @@ Thumbs.db
 # *_processed.pdf
 
 .claude/
+
+start.bat

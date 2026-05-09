@@ -351,12 +351,12 @@ if uploaded:
 
             if a["signed"]:
                 available_options.append("remove_sig_keep_stamp")
-                option_labels["remove_sig_keep_stamp"] = "移除数字签名（保留红章）"
-                option_descriptions["remove_sig_keep_stamp"] = "删除签名字段，提取印章外观并重新贴回为普通图片注释"
+                option_labels["remove_sig_keep_stamp"] = "移除数字签名（保留签名图案）"
+                option_descriptions["remove_sig_keep_stamp"] = "删除签名字段，提取签名外观并重新贴回为普通图片注释"
 
                 available_options.append("remove_sig_no_stamp")
-                option_labels["remove_sig_no_stamp"] = "移除数字签名（不保留红章）"
-                option_descriptions["remove_sig_no_stamp"] = "直接删除签名字段及印章外观"
+                option_labels["remove_sig_no_stamp"] = "移除数字签名（不保留签名图案）"
+                option_descriptions["remove_sig_no_stamp"] = "直接删除签名字段及签名图案外观"
 
             if st.session_state.password_verified:
                 available_options.append("decrypt")
