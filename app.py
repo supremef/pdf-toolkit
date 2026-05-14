@@ -3,6 +3,8 @@ import pikepdf
 from pikepdf import Name, Dictionary, Array, PasswordError
 import os
 import tempfile
+import tkinter.filedialog
+import tkinter
 from pathlib import Path
 
 st.set_page_config(
@@ -19,7 +21,15 @@ st.session_state.setdefault("processing_done", False)
 st.session_state.setdefault("last_file_name", "")
 st.session_state.setdefault("verified_password", "")
 st.session_state.setdefault("password_verified", False)
+st.session_state.setdefault("output_dir", str(Path.home() / "Desktop"))
 
+# ---- sync pending directory pick from button ----
+if st.session_state.get("_chosen_dir"):
+    st.session_state.output_dir = st.session_state.pop("_chosen_dir")
+
+# ---- ensure output_dir is never empty ----
+if not st.session_state.output_dir:
+    st.session_state.output_dir = str(Path.home() / "Desktop")
 
 # ---------- helper functions ----------
 def analyze_pdf(file_bytes, password=None):
@@ -377,12 +387,29 @@ if uploaded:
                 # ---- Step 5: Output directory ----
                 st.space("small")
                 st.header("4. 输出目录")
-                output_dir = st.text_input(
-                    "文件输出路径",
-                    value=str(Path.home() / "Desktop"),
-                    label_visibility="collapsed",
-                )
-                st.caption(f"处理后文件将保存到: :material/folder: `{output_dir}`")
+
+                col_dir, col_btn = st.columns([4, 1])
+                with col_dir:
+                    output_dir = st.text_input(
+                        "文件输出路径",
+                        key="output_dir",
+                        label_visibility="collapsed",
+                    )
+                with col_btn:
+                    if st.button(":material/folder_open: 选择目录", use_container_width=True):
+                        root = tkinter.Tk()
+                        root.withdraw()
+                        root.attributes("-topmost", True)
+                        chosen = tkinter.filedialog.askdirectory(
+                            initialdir=st.session_state.output_dir,
+                            title="选择输出目录",
+                        )
+                        root.destroy()
+                        if chosen:
+                            st.session_state._chosen_dir = chosen
+                            st.rerun()
+
+                st.caption(f"处理后文件将保存到: :material/folder: `{st.session_state.output_dir}`")
 
                 # ---- Step 6: Run ----
                 st.space("small")
@@ -445,16 +472,17 @@ if uploaded:
 
                         if not errors:
                             base_name = Path(uploaded.name).stem
-                            output_path = os.path.join(output_dir, f"{base_name}_processed.pdf")
+                            out_dir = st.session_state.output_dir
+                            output_path = os.path.join(out_dir, f"{base_name}_processed.pdf")
                             if os.path.exists(output_path):
                                 counter = 1
                                 while os.path.exists(output_path):
                                     output_path = os.path.join(
-                                        output_dir, f"{base_name}_processed_{counter}.pdf"
+                                        out_dir, f"{base_name}_processed_{counter}.pdf"
                                     )
                                     counter += 1
 
-                            os.makedirs(output_dir, exist_ok=True)
+                            os.makedirs(out_dir, exist_ok=True)
                             with open(output_path, "wb") as f:
                                 f.write(current_bytes)
 
